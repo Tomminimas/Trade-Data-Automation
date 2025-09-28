@@ -1,0 +1,40 @@
+trade_data_analytics:
+  outputs:
+    dev:
+      type: postgres
+      host: localhost
+      user: postgres
+      password: password
+      port: 5432
+      dbname: trades
+      schema: analytics
+      threads: 4
+      keepalives_idle: 0
+      search_path: "analytics,public"
+      
+    prod:
+      type: postgres
+      host: "{{ env_var('DB_HOST') }}"
+      user: "{{ env_var('DB_USER') }}"
+      password: "{{ env_var('DB_PASSWORD') }}"
+      port: "{{ env_var('DB_PORT') | int }}"
+      dbname: "{{ env_var('DB_NAME') }}"
+      schema: analytics
+      threads: 8
+      keepalives_idle: 0
+      search_path: "analytics,public"
+      
+    test:
+      type: postgres
+      host: localhost
+      user: postgres
+      password: password
+      port: 5432
+      dbname: trades_test
+      schema: analytics_test
+      threads: 2
+      keepalives_idle: 0
+      search_path: "analytics_test,public"
+
+  target: dev
+

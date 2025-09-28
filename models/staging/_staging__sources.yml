@@ -1,0 +1,169 @@
+version: 2
+
+sources:
+  - name: public
+    description: "Raw data from the trade data automation system"
+    tables:
+      - name: trades
+        description: "Raw trade data from various brokers and systems"
+        columns:
+          - name: trade_id
+            description: "Unique identifier for each trade"
+            tests:
+              - unique
+              - not_null
+          - name: execution_ts
+            description: "Timestamp when the trade was executed"
+            tests:
+              - not_null
+          - name: symbol
+            description: "Trading symbol (e.g., AAPL, GOOGL)"
+            tests:
+              - not_null
+          - name: side
+            description: "Trade side - BUY or SELL"
+            tests:
+              - not_null
+              - accepted_values:
+                  values: ['BUY', 'SELL']
+          - name: quantity
+            description: "Number of shares traded"
+            tests:
+              - not_null
+              - dbt_expectations.expect_column_values_to_be_between:
+                  min_value: 1
+                  max_value: 1000000
+          - name: price
+            description: "Price per share"
+            tests:
+              - not_null
+              - dbt_expectations.expect_column_values_to_be_between:
+                  min_value: 0.01
+                  max_value: 10000
+          - name: broker
+            description: "Broker that executed the trade"
+            tests:
+              - not_null
+          - name: trader
+            description: "Trader who placed the order"
+            tests:
+              - not_null
+          - name: source_file
+            description: "Source file that contained this trade"
+          - name: ingested_at
+            description: "Timestamp when the trade was ingested into the system"
+            tests:
+              - not_null
+
+      - name: ingestion_runs
+        description: "Information about data ingestion runs"
+        columns:
+          - name: run_id
+            description: "Unique identifier for each ingestion run"
+            tests:
+              - unique
+              - not_null
+          - name: started_at
+            description: "When the ingestion run started"
+            tests:
+              - not_null
+          - name: ended_at
+            description: "When the ingestion run completed"
+          - name: status
+            description: "Status of the ingestion run"
+            tests:
+              - not_null
+              - accepted_values:
+                  values: ['running', 'completed', 'failed', 'cancelled']
+          - name: rows_total
+            description: "Total number of rows processed"
+            tests:
+              - not_null
+              - dbt_expectations.expect_column_values_to_be_between:
+                  min_value: 0
+          - name: rows_loaded
+            description: "Number of rows successfully loaded"
+            tests:
+              - not_null
+              - dbt_expectations.expect_column_values_to_be_between:
+                  min_value: 0
+          - name: rows_failed
+            description: "Number of rows that failed to load"
+            tests:
+              - not_null
+              - dbt_expectations.expect_column_values_to_be_between:
+                  min_value: 0
+
+      - name: ingestion_errors
+        description: "Detailed information about ingestion errors"
+        columns:
+          - name: error_id
+            description: "Unique identifier for each error"
+            tests:
+              - unique
+              - not_null
+          - name: run_id
+            description: "Reference to the ingestion run"
+            tests:
+              - not_null
+              - relationships:
+                  to: source('public', 'ingestion_runs')
+                  field: run_id
+          - name: error_type
+            description: "Type of error encountered"
+            tests:
+              - not_null
+              - accepted_values:
+                  values: ['validation', 'transformation', 'database', 'system']
+          - name: message
+            description: "Error message"
+            tests:
+              - not_null
+
+      - name: users
+        description: "System users and their roles"
+        columns:
+          - name: user_id
+            description: "Unique identifier for each user"
+            tests:
+              - unique
+              - not_null
+          - name: username
+            description: "Unique username"
+            tests:
+              - unique
+              - not_null
+          - name: role
+            description: "User role in the system"
+            tests:
+              - not_null
+              - accepted_values:
+                  values: ['Analyst', 'Admin']
+          - name: is_active
+            description: "Whether the user account is active"
+            tests:
+              - not_null
+
+      - name: audit_logs
+        description: "Audit trail of user actions"
+        columns:
+          - name: log_id
+            description: "Unique identifier for each audit log entry"
+            tests:
+              - unique
+              - not_null
+          - name: user_id
+            description: "User who performed the action"
+            tests:
+              - relationships:
+                  to: source('public', 'users')
+                  field: user_id
+          - name: action
+            description: "Action that was performed"
+            tests:
+              - not_null
+          - name: timestamp
+            description: "When the action was performed"
+            tests:
+              - not_null
+

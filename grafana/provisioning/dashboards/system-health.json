@@ -1,0 +1,644 @@
+{
+  "annotations": {
+    "list": [
+      {
+        "builtIn": 1,
+        "datasource": "-- Grafana --",
+        "enable": true,
+        "hide": true,
+        "iconColor": "rgba(0, 211, 255, 1)",
+        "name": "Annotations & Alerts",
+        "type": "dashboard"
+      }
+    ]
+  },
+  "editable": true,
+  "gnetId": null,
+  "graphTooltip": 0,
+  "id": null,
+  "links": [],
+  "panels": [
+    {
+      "datasource": "TradeDataPostgreSQL-Analytics",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "thresholds"
+          },
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "red",
+                "value": null
+              },
+              {
+                "color": "yellow",
+                "value": 50
+              },
+              {
+                "color": "green",
+                "value": 80
+              }
+            ]
+          },
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 6,
+        "x": 0,
+        "y": 0
+      },
+      "id": 1,
+      "options": {
+        "colorMode": "background",
+        "graphMode": "area",
+        "justifyMode": "auto",
+        "orientation": "auto",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "textMode": "auto"
+      },
+      "pluginVersion": "8.0.0",
+      "targets": [
+        {
+          "format": "table",
+          "group": [],
+          "metricColumn": "none",
+          "rawQuery": true,
+          "rawSql": "SELECT \n  overall_health_score as \"Overall Health Score\"\nFROM kpi_system_health \nWHERE metric_date = CURRENT_DATE\nLIMIT 1;",
+          "refId": "A",
+          "select": [
+            [
+              {
+                "params": [
+                  "overall_health_score"
+                ],
+                "type": "column"
+              }
+            ]
+          ],
+          "table": "kpi_system_health",
+          "timeColumn": "metric_date",
+          "timeColumnType": "date",
+          "where": [
+            {
+              "name": "$__timeFilter",
+              "params": [],
+              "type": "macro"
+            }
+          ]
+        }
+      ],
+      "title": "System Health Score",
+      "type": "stat"
+    },
+    {
+      "datasource": "TradeDataPostgreSQL-Analytics",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "vis": false
+            }
+          },
+          "mappings": [
+            {
+              "options": {
+                "Excellent": {
+                  "color": "green",
+                  "index": 0
+                },
+                "Fair": {
+                  "color": "yellow",
+                  "index": 2
+                },
+                "Good": {
+                  "color": "light-green",
+                  "index": 1
+                },
+                "Poor": {
+                  "color": "red",
+                  "index": 3
+                }
+              },
+              "type": "value"
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 6,
+        "x": 6,
+        "y": 0
+      },
+      "id": 2,
+      "options": {
+        "displayLabels": [
+          "name",
+          "value"
+        ],
+        "legend": {
+          "displayMode": "visible",
+          "placement": "right"
+        },
+        "pieType": "pie",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "tooltip": {
+          "mode": "single"
+        }
+      },
+      "targets": [
+        {
+          "format": "table",
+          "group": [],
+          "metricColumn": "none",
+          "rawQuery": true,
+          "rawSql": "SELECT \n  overall_system_status as \"metric\",\n  1 as \"value\"\nFROM kpi_system_health \nWHERE metric_date = CURRENT_DATE;",
+          "refId": "A",
+          "select": [
+            [
+              {
+                "params": [
+                  "overall_system_status"
+                ],
+                "type": "column"
+              }
+            ]
+          ],
+          "table": "kpi_system_health",
+          "timeColumn": "metric_date",
+          "timeColumnType": "date",
+          "where": [
+            {
+              "name": "$__timeFilter",
+              "params": [],
+              "type": "macro"
+            }
+          ]
+        }
+      ],
+      "title": "System Status",
+      "type": "piechart"
+    },
+    {
+      "datasource": "TradeDataPostgreSQL-Analytics",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "thresholds"
+          },
+          "mappings": [
+            {
+              "options": {
+                "Excellent": {
+                  "color": "green",
+                  "index": 0
+                },
+                "Fair": {
+                  "color": "yellow",
+                  "index": 2
+                },
+                "Good": {
+                  "color": "light-green",
+                  "index": 1
+                },
+                "Poor": {
+                  "color": "red",
+                  "index": 3
+                }
+              },
+              "type": "value"
+            }
+          ],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 0
+      },
+      "id": 3,
+      "options": {
+        "colorMode": "background",
+        "graphMode": "none",
+        "justifyMode": "auto",
+        "orientation": "auto",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "textMode": "auto"
+      },
+      "pluginVersion": "8.0.0",
+      "targets": [
+        {
+          "format": "table",
+          "group": [],
+          "metricColumn": "none",
+          "rawQuery": true,
+          "rawSql": "SELECT \n  'Data Freshness' as \"metric\",\n  data_freshness_status as \"value\"\nFROM kpi_system_health \nWHERE metric_date = CURRENT_DATE\nUNION ALL\nSELECT \n  'Volume Health' as \"metric\",\n  volume_health_status as \"value\"\nFROM kpi_system_health \nWHERE metric_date = CURRENT_DATE\nUNION ALL\nSELECT \n  'Ingestion Health' as \"metric\",\n  ingestion_health_status as \"value\"\nFROM kpi_system_health \nWHERE metric_date = CURRENT_DATE\nUNION ALL\nSELECT \n  'Error Health' as \"metric\",\n  error_health_status as \"value\"\nFROM kpi_system_health \nWHERE metric_date = CURRENT_DATE;",
+          "refId": "A",
+          "select": [
+            [
+              {
+                "params": [
+                  "data_freshness_status"
+                ],
+                "type": "column"
+              }
+            ]
+          ],
+          "table": "kpi_system_health",
+          "timeColumn": "metric_date",
+          "timeColumnType": "date",
+          "where": [
+            {
+              "name": "$__timeFilter",
+              "params": [],
+              "type": "macro"
+            }
+          ]
+        }
+      ],
+      "title": "Health Components",
+      "type": "stat"
+    },
+    {
+      "datasource": "TradeDataPostgreSQL-Analytics",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "axisLabel": "",
+            "axisPlacement": "auto",
+            "barAlignment": 0,
+            "drawStyle": "line",
+            "fillOpacity": 10,
+            "gradientMode": "none",
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "vis": false
+            },
+            "lineInterpolation": "linear",
+            "lineWidth": 2,
+            "pointSize": 5,
+            "scaleDistribution": {
+              "type": "linear"
+            },
+            "showPoints": "never",
+            "spanNulls": false,
+            "stacking": {
+              "group": "A",
+              "mode": "none"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          },
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "red",
+                "value": 80
+              }
+            ]
+          },
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 8
+      },
+      "id": 4,
+      "options": {
+        "legend": {
+          "calcs": [],
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "single"
+        }
+      },
+      "targets": [
+        {
+          "format": "time_series",
+          "group": [],
+          "metricColumn": "none",
+          "rawQuery": true,
+          "rawSql": "SELECT \n  trade_date as \"time\",\n  total_trades as \"Total Trades\",\n  total_errors as \"Total Errors\",\n  ingestion_runs as \"Ingestion Runs\"\nFROM kpi_daily_trading_summary \nWHERE trade_date >= CURRENT_DATE - INTERVAL '30 days'\nORDER BY trade_date;",
+          "refId": "A",
+          "select": [
+            [
+              {
+                "params": [
+                  "total_trades"
+                ],
+                "type": "column"
+              }
+            ]
+          ],
+          "table": "kpi_daily_trading_summary",
+          "timeColumn": "trade_date",
+          "timeColumnType": "date",
+          "where": [
+            {
+              "name": "$__timeFilter",
+              "params": [],
+              "type": "macro"
+            }
+          ]
+        }
+      ],
+      "title": "Daily Activity Trends (30 Days)",
+      "type": "timeseries"
+    },
+    {
+      "datasource": "TradeDataPostgreSQL-Analytics",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "axisLabel": "",
+            "axisPlacement": "auto",
+            "barAlignment": 0,
+            "drawStyle": "line",
+            "fillOpacity": 10,
+            "gradientMode": "none",
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "vis": false
+            },
+            "lineInterpolation": "linear",
+            "lineWidth": 2,
+            "pointSize": 5,
+            "scaleDistribution": {
+              "type": "linear"
+            },
+            "showPoints": "never",
+            "spanNulls": false,
+            "stacking": {
+              "group": "A",
+              "mode": "none"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          },
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "red",
+                "value": 80
+              }
+            ]
+          },
+          "unit": "percent"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 8
+      },
+      "id": 5,
+      "options": {
+        "legend": {
+          "calcs": [],
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "single"
+        }
+      },
+      "targets": [
+        {
+          "format": "time_series",
+          "group": [],
+          "metricColumn": "none",
+          "rawQuery": true,
+          "rawSql": "SELECT \n  trade_date as \"time\",\n  data_quality_score as \"Data Quality Score\",\n  ingestion_quality_score as \"Ingestion Quality Score\",\n  avg_error_rate as \"Error Rate\"\nFROM kpi_daily_trading_summary \nWHERE trade_date >= CURRENT_DATE - INTERVAL '30 days'\nORDER BY trade_date;",
+          "refId": "A",
+          "select": [
+            [
+              {
+                "params": [
+                  "data_quality_score"
+                ],
+                "type": "column"
+              }
+            ]
+          ],
+          "table": "kpi_daily_trading_summary",
+          "timeColumn": "trade_date",
+          "timeColumnType": "date",
+          "where": [
+            {
+              "name": "$__timeFilter",
+              "params": [],
+              "type": "macro"
+            }
+          ]
+        }
+      ],
+      "title": "Quality Metrics Trends (30 Days)",
+      "type": "timeseries"
+    },
+    {
+      "datasource": "TradeDataPostgreSQL-Analytics",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "thresholds"
+          },
+          "custom": {
+            "align": "auto",
+            "displayMode": "auto"
+          },
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "red",
+                "value": 80
+              }
+            ]
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Hours Since Last Trade"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "thresholds"
+                }
+              },
+              {
+                "id": "thresholds",
+                "value": {
+                  "mode": "absolute",
+                  "steps": [
+                    {
+                      "color": "green",
+                      "value": null
+                    },
+                    {
+                      "color": "yellow",
+                      "value": 4
+                    },
+                    {
+                      "color": "red",
+                      "value": 24
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 24,
+        "x": 0,
+        "y": 16
+      },
+      "id": 6,
+      "options": {
+        "showHeader": true,
+        "sortBy": [
+          {
+            "desc": false,
+            "displayName": "Metric"
+          }
+        ]
+      },
+      "pluginVersion": "8.0.0",
+      "targets": [
+        {
+          "format": "table",
+          "group": [],
+          "metricColumn": "none",
+          "rawQuery": true,
+          "rawSql": "SELECT \n  'Hours Since Last Trade' as \"Metric\",\n  ROUND(hours_since_last_trade, 2) as \"Value\",\n  data_freshness_status as \"Status\"\nFROM kpi_system_health \nWHERE metric_date = CURRENT_DATE\nUNION ALL\nSELECT \n  'Trades Today' as \"Metric\",\n  trades_today as \"Value\",\n  volume_health_status as \"Status\"\nFROM kpi_system_health \nWHERE metric_date = CURRENT_DATE\nUNION ALL\nSELECT \n  'Errors Last 24h' as \"Metric\",\n  errors_last_24h as \"Value\",\n  error_health_status as \"Status\"\nFROM kpi_system_health \nWHERE metric_date = CURRENT_DATE\nUNION ALL\nSELECT \n  'Ingestion Runs Last 24h' as \"Metric\",\n  runs_last_24h as \"Value\",\n  ingestion_health_status as \"Status\"\nFROM kpi_system_health \nWHERE metric_date = CURRENT_DATE;",
+          "refId": "A",
+          "select": [
+            [
+              {
+                "params": [
+                  "hours_since_last_trade"
+                ],
+                "type": "column"
+              }
+            ]
+          ],
+          "table": "kpi_system_health",
+          "timeColumn": "metric_date",
+          "timeColumnType": "date",
+          "where": [
+            {
+              "name": "$__timeFilter",
+              "params": [],
+              "type": "macro"
+            }
+          ]
+        }
+      ],
+      "title": "Current System Metrics",
+      "type": "table"
+    }
+  ],
+  "refresh": "30s",
+  "schemaVersion": 27,
+  "style": "dark",
+  "tags": [
+    "system",
+    "health",
+    "monitoring"
+  ],
+  "templating": {
+    "list": []
+  },
+  "time": {
+    "from": "now-24h",
+    "to": "now"
+  },
+  "timepicker": {},
+  "timezone": "",
+  "title": "Trade Data System Health",
+  "uid": "system-health",
+  "version": 1
+}
+

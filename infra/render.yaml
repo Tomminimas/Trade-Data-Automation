@@ -1,0 +1,103 @@
+# Render deployment configuration for Trade Data Automation System
+# This file defines the services and database for deployment on Render
+
+services:
+  # Main web service (FastAPI + Streamlit)
+  - type: web
+    name: trade-data-automation
+    env: python
+    plan: starter  # Can be upgraded to standard/pro for production
+    buildCommand: |
+      pip install poetry
+      poetry install --only=main
+      poetry run alembic upgrade head
+    startCommand: |
+      poetry run uvicorn app.api.main:app --host 0.0.0.0 --port $PORT
+    envVars:
+      # Database (will be set automatically by Render)
+      - key: DATABASE_URL
+        fromDatabase:
+          name: trade-data-db
+          property: connectionString
+      
+      # Application settings
+      - key: APP_ENV
+        value: production
+      - key: LOG_LEVEL
+        value: INFO
+      - key: SECRET_KEY
+        generateValue: true
+      - key: DEBUG
+        value: false
+      - key: RELOAD
+        value: false
+      
+      # API settings
+      - key: ALLOWED_ORIGINS
+        value: "*"
+      - key: API_V1_STR
+        value: /api/v1
+      
+      # File upload settings
+      - key: MAX_FILE_SIZE_MB
+        value: 100
+      - key: UPLOAD_DIR
+        value: /opt/render/project/src/data/uploads
+      - key: EXPORT_DIR
+        value: /opt/render/project/src/data/exports
+      
+      # Monitoring
+      - key: ENABLE_METRICS
+        value: true
+      - key: METRICS_PORT
+        value: 9090
+
+  # Streamlit dashboard (separate service)
+  - type: web
+    name: trade-data-dashboard
+    env: python
+    plan: starter
+    buildCommand: |
+      pip install poetry
+      poetry install --only=main
+    startCommand: |
+      poetry run streamlit run ui/dashboard.py --server.port $PORT --server.address 0.0.0.0
+    envVars:
+      # Database (same as main service)
+      - key: DATABASE_URL
+        fromDatabase:
+          name: trade-data-db
+          property: connectionString
+      
+      # Application settings
+      - key: APP_ENV
+        value: production
+      - key: LOG_LEVEL
+        value: INFO
+
+databases:
+  # PostgreSQL database
+  - name: trade-data-db
+    plan: starter  # Can be upgraded for production
+    databaseName: trades
+    user: trade_user
+    # Note: Render will automatically create the database and set DATABASE_URL
+
+# Optional: Background worker for ETL jobs
+# Uncomment if you want to run ETL jobs as background workers
+# services:
+#   - type: worker
+#     name: trade-data-worker
+#     env: python
+#     plan: starter
+#     buildCommand: |
+#       pip install poetry
+#       poetry install --only=main
+#     startCommand: |
+#       poetry run python -m app.etl.pipeline --input ./data/inbox/*.csv
+#     envVars:
+#       - key: DATABASE_URL
+#         fromDatabase:
+#           name: trade-data-db
+#           property: connectionString
+

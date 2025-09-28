@@ -1,0 +1,85 @@
+name: 'trade_data_analytics'
+version: '1.0.0'
+config-version: 2
+
+# This setting configures which "profile" dbt uses for this project.
+profile: 'trade_data_analytics'
+
+# These configurations specify where dbt should look for different types of files.
+model-paths: ["models"]
+analysis-paths: ["analyses"]
+test-paths: ["tests"]
+seed-paths: ["seeds"]
+macro-paths: ["macros"]
+snapshot-paths: ["snapshots"]
+
+clean-targets:
+  - "target"
+  - "dbt_packages"
+
+# Configuring models
+models:
+  trade_data_analytics:
+    # Config indicated by + and applies to all files under models/example/
+    staging:
+      +materialized: view
+      +docs:
+        node_color: "#E8F4F8"
+    marts:
+      +materialized: table
+      +docs:
+        node_color: "#B8E6B8"
+    kpis:
+      +materialized: table
+      +docs:
+        node_color: "#FFE5B4"
+      +post-hook: 
+        - "{{ grant_select_on_schemas(schemas, 'analyst_role') }}"
+        - "{{ grant_select_on_schemas(schemas, 'admin_role') }}"
+
+# Test configurations
+tests:
+  +store_failures: true
+  +severity: error
+
+# Snapshot configurations
+snapshots:
+  trade_data_analytics:
+    +target_schema: snapshots
+    +strategy: timestamp
+    +updated_at: updated_at
+
+# Seeds configurations
+seeds:
+  trade_data_analytics:
+    +schema: seeds
+    +docs:
+      node_color: "#D3D3D3"
+
+# Variables for environment-specific configurations
+vars:
+  # Date range for incremental models
+  start_date: '2024-01-01'
+  
+  # KPI calculation parameters
+  lookback_days: 30
+  error_threshold: 0.05
+  
+  # Business rules
+  trading_hours_start: '09:30:00'
+  trading_hours_end: '16:00:00'
+  
+  # Data quality thresholds
+  min_price: 0.01
+  max_price: 10000
+  min_quantity: 1
+  max_quantity: 1000000
+
+# Documentation
+docs-paths: ["docs"]
+
+# Dispatch configuration for packages
+dispatch:
+  - macro_namespace: dbt_utils
+    search_order: ['trade_data_analytics', 'dbt_utils']
+

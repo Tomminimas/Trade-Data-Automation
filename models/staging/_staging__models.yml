@@ -1,0 +1,154 @@
+version: 2
+
+models:
+  - name: stg_trades
+    description: "Cleaned and enhanced trade data with derived fields and quality flags"
+    columns:
+      - name: trade_id
+        description: "Unique identifier for each trade"
+        tests:
+          - unique
+          - not_null
+      
+      - name: execution_ts
+        description: "Timestamp when the trade was executed"
+        tests:
+          - not_null
+          - dbt_expectations.expect_column_values_to_be_between:
+              min_value: '2020-01-01'
+              max_value: '2030-12-31'
+      
+      - name: symbol
+        description: "Trading symbol (cleaned and uppercase)"
+        tests:
+          - not_null
+          - dbt_expectations.expect_column_value_lengths_to_be_between:
+              min_value: 1
+              max_value: 20
+      
+      - name: side
+        description: "Trade side - BUY or SELL"
+        tests:
+          - not_null
+          - accepted_values:
+              values: ['BUY', 'SELL']
+      
+      - name: quantity
+        description: "Number of shares traded"
+        tests:
+          - not_null
+          - dbt_expectations.expect_column_values_to_be_between:
+              min_value: 1
+              max_value: 1000000
+      
+      - name: price
+        description: "Price per share"
+        tests:
+          - not_null
+          - dbt_expectations.expect_column_values_to_be_between:
+              min_value: 0.01
+              max_value: 10000
+      
+      - name: trade_value
+        description: "Total value of the trade (quantity * price)"
+        tests:
+          - not_null
+          - dbt_expectations.expect_column_values_to_be_between:
+              min_value: 0.01
+      
+      - name: trading_session
+        description: "Categorization of when the trade occurred"
+        tests:
+          - not_null
+          - accepted_values:
+              values: ['Market Hours', 'After Hours', 'Weekend']
+      
+      - name: trade_size_category
+        description: "Categorization based on trade quantity"
+        tests:
+          - not_null
+          - accepted_values:
+              values: ['Small', 'Medium', 'Large', 'Block']
+
+  - name: stg_ingestion_runs
+    description: "Enhanced ingestion run data with calculated metrics"
+    columns:
+      - name: run_id
+        description: "Unique identifier for each ingestion run"
+        tests:
+          - unique
+          - not_null
+      
+      - name: status
+        description: "Status of the ingestion run"
+        tests:
+          - not_null
+          - accepted_values:
+              values: ['running', 'completed', 'failed', 'cancelled']
+      
+      - name: error_rate_percent
+        description: "Percentage of rows that failed"
+        tests:
+          - dbt_expectations.expect_column_values_to_be_between:
+              min_value: 0
+              max_value: 100
+      
+      - name: success_rate_percent
+        description: "Percentage of rows successfully loaded"
+        tests:
+          - dbt_expectations.expect_column_values_to_be_between:
+              min_value: 0
+              max_value: 100
+      
+      - name: quality_assessment
+        description: "Overall quality assessment of the run"
+        tests:
+          - not_null
+          - accepted_values:
+              values: ['High Quality', 'Good Quality', 'Poor Quality', 'Failed', 'Unknown']
+      
+      - name: run_size_category
+        description: "Categorization based on number of rows processed"
+        tests:
+          - not_null
+          - accepted_values:
+              values: ['Small', 'Medium', 'Large', 'Massive']
+
+  - name: stg_ingestion_errors
+    description: "Enhanced error data with categorization and severity"
+    columns:
+      - name: error_id
+        description: "Unique identifier for each error"
+        tests:
+          - unique
+          - not_null
+      
+      - name: run_id
+        description: "Reference to the ingestion run"
+        tests:
+          - not_null
+          - relationships:
+              to: ref('stg_ingestion_runs')
+              field: run_id
+      
+      - name: error_type
+        description: "Type of error encountered"
+        tests:
+          - not_null
+          - accepted_values:
+              values: ['validation', 'transformation', 'database', 'system']
+      
+      - name: error_category
+        description: "Categorized error pattern"
+        tests:
+          - not_null
+          - accepted_values:
+              values: ['Missing Data', 'Format Error', 'Duplicate Data', 'Validation Error', 'Data Type Error', 'Other']
+      
+      - name: severity_level
+        description: "Severity assessment of the error"
+        tests:
+          - not_null
+          - accepted_values:
+              values: ['Critical', 'High', 'Medium', 'Low']
+

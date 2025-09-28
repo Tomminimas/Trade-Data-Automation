@@ -1,0 +1,41 @@
+apiVersion: 1
+
+datasources:
+  - name: TradeDataPostgreSQL
+    type: postgres
+    access: proxy
+    url: postgres:5432
+    database: trades
+    user: postgres
+    secureJsonData:
+      password: password
+    jsonData:
+      sslmode: disable
+      maxOpenConns: 100
+      maxIdleConns: 100
+      maxIdleConnsAuto: true
+      connMaxLifetime: 14400
+      postgresVersion: 1500
+      timescaledb: false
+    isDefault: true
+    editable: true
+    
+  - name: TradeDataPostgreSQL-Analytics
+    type: postgres
+    access: proxy
+    url: postgres:5432
+    database: trades
+    user: postgres
+    secureJsonData:
+      password: password
+    jsonData:
+      sslmode: disable
+      maxOpenConns: 50
+      maxIdleConns: 25
+      maxIdleConnsAuto: true
+      connMaxLifetime: 14400
+      postgresVersion: 1500
+      timescaledb: false
+      searchPath: analytics,public
+    editable: true
+

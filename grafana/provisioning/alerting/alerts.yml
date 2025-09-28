@@ -1,0 +1,317 @@
+apiVersion: 1
+
+groups:
+  - name: system_health_alerts
+    orgId: 1
+    folder: System Health
+    interval: 5m
+    rules:
+      - uid: system_health_critical
+        title: System Health Score Critical
+        condition: A
+        data:
+          - refId: A
+            queryType: ''
+            relativeTimeRange:
+              from: 300
+              to: 0
+            datasourceUid: TradeDataPostgreSQL-Analytics
+            model:
+              format: table
+              rawSql: |
+                SELECT 
+                  overall_health_score as "value",
+                  NOW() as "time"
+                FROM kpi_system_health 
+                WHERE metric_date = CURRENT_DATE
+                LIMIT 1;
+              refId: A
+        noDataState: NoData
+        execErrState: Alerting
+        for: 2m
+        annotations:
+          description: 'System health score has dropped to {{ $value }} which is below the critical threshold of 50'
+          runbook_url: 'https://wiki.company.com/runbooks/system-health'
+          summary: 'Trade Data System health is critical'
+        labels:
+          severity: critical
+          team: data-engineering
+          service: trade-data-automation
+
+      - uid: data_quality_warning
+        title: Data Quality Score Low
+        condition: A
+        data:
+          - refId: A
+            queryType: ''
+            relativeTimeRange:
+              from: 3600
+              to: 0
+            datasourceUid: TradeDataPostgreSQL-Analytics
+            model:
+              format: table
+              rawSql: |
+                SELECT 
+                  AVG(data_quality_score) as "value",
+                  NOW() as "time"
+                FROM kpi_daily_trading_summary 
+                WHERE trade_date >= CURRENT_DATE - INTERVAL '1 hour'
+              refId: A
+        noDataState: NoData
+        execErrState: Alerting
+        for: 5m
+        annotations:
+          description: 'Data quality score has dropped to {{ $value }}% over the last hour'
+          runbook_url: 'https://wiki.company.com/runbooks/data-quality'
+          summary: 'Data quality degradation detected'
+        labels:
+          severity: warning
+          team: data-engineering
+          service: trade-data-automation
+
+      - uid: critical_errors_alert
+        title: Critical Errors Detected
+        condition: A
+        data:
+          - refId: A
+            queryType: ''
+            relativeTimeRange:
+              from: 1800
+              to: 0
+            datasourceUid: TradeDataPostgreSQL-Analytics
+            model:
+              format: table
+              rawSql: |
+                SELECT 
+                  COUNT(*) as "value",
+                  NOW() as "time"
+                FROM stg_ingestion_errors 
+                WHERE created_at >= NOW() - INTERVAL '30 minutes'
+                AND severity_level = 'Critical'
+              refId: A
+        noDataState: NoData
+        execErrState: Alerting
+        for: 1m
+        annotations:
+          description: '{{ $value }} critical errors detected in the last 30 minutes'
+          runbook_url: 'https://wiki.company.com/runbooks/critical-errors'
+          summary: 'Critical errors require immediate attention'
+        labels:
+          severity: critical
+          team: data-engineering
+          service: trade-data-automation
+
+      - uid: ingestion_failures
+        title: Multiple Ingestion Failures
+        condition: A
+        data:
+          - refId: A
+            queryType: ''
+            relativeTimeRange:
+              from: 3600
+              to: 0
+            datasourceUid: TradeDataPostgreSQL-Analytics
+            model:
+              format: table
+              rawSql: |
+                SELECT 
+                  COUNT(*) as "value",
+                  NOW() as "time"
+                FROM stg_ingestion_runs 
+                WHERE started_at >= NOW() - INTERVAL '1 hour'
+                AND status = 'failed'
+              refId: A
+        noDataState: NoData
+        execErrState: Alerting
+        for: 2m
+        annotations:
+          description: '{{ $value }} ingestion runs have failed in the last hour'
+          runbook_url: 'https://wiki.company.com/runbooks/ingestion-failures'
+          summary: 'Multiple ingestion failures detected'
+        labels:
+          severity: warning
+          team: data-engineering
+          service: trade-data-automation
+
+      - uid: no_trades_alert
+        title: No Trades Received
+        condition: A
+        data:
+          - refId: A
+            queryType: ''
+            relativeTimeRange:
+              from: 7200
+              to: 0
+            datasourceUid: TradeDataPostgreSQL-Analytics
+            model:
+              format: table
+              rawSql: |
+                SELECT 
+                  EXTRACT(EPOCH FROM (NOW() - MAX(execution_ts)))/3600 as "value",
+                  NOW() as "time"
+                FROM stg_trades
+              refId: A
+        noDataState: Alerting
+        execErrState: Alerting
+        for: 5m
+        annotations:
+          description: 'No trades received for {{ $value }} hours - potential data feed issue'
+          runbook_url: 'https://wiki.company.com/runbooks/data-feed'
+          summary: 'Trade data feed may be down'
+        labels:
+          severity: warning
+          team: data-engineering
+          service: trade-data-automation
+
+  - name: performance_alerts
+    orgId: 1
+    folder: Performance
+    interval: 10m
+    rules:
+      - uid: low_throughput_alert
+        title: Low Ingestion Throughput
+        condition: A
+        data:
+          - refId: A
+            queryType: ''
+            relativeTimeRange:
+              from: 1800
+              to: 0
+            datasourceUid: TradeDataPostgreSQL-Analytics
+            model:
+              format: table
+              rawSql: |
+                SELECT 
+                  AVG(throughput_rows_per_minute) as "value",
+                  NOW() as "time"
+                FROM stg_ingestion_runs 
+                WHERE started_at >= NOW() - INTERVAL '30 minutes'
+                AND status = 'completed'
+                AND throughput_rows_per_minute IS NOT NULL
+              refId: A
+        noDataState: NoData
+        execErrState: Alerting
+        for: 10m
+        annotations:
+          description: 'Average ingestion throughput has dropped to {{ $value }} rows/minute'
+          runbook_url: 'https://wiki.company.com/runbooks/performance'
+          summary: 'Ingestion performance degradation'
+        labels:
+          severity: warning
+          team: data-engineering
+          service: trade-data-automation
+
+      - uid: high_error_rate_alert
+        title: High Error Rate
+        condition: A
+        data:
+          - refId: A
+            queryType: ''
+            relativeTimeRange:
+              from: 1800
+              to: 0
+            datasourceUid: TradeDataPostgreSQL-Analytics
+            model:
+              format: table
+              rawSql: |
+                SELECT 
+                  AVG(error_rate_percent) as "value",
+                  NOW() as "time"
+                FROM stg_ingestion_runs 
+                WHERE started_at >= NOW() - INTERVAL '30 minutes'
+                AND status = 'completed'
+              refId: A
+        noDataState: NoData
+        execErrState: Alerting
+        for: 5m
+        annotations:
+          description: 'Error rate has increased to {{ $value }}% over the last 30 minutes'
+          runbook_url: 'https://wiki.company.com/runbooks/error-rate'
+          summary: 'Ingestion error rate is elevated'
+        labels:
+          severity: warning
+          team: data-engineering
+          service: trade-data-automation
+
+  - name: business_alerts
+    orgId: 1
+    folder: Business
+    interval: 15m
+    rules:
+      - uid: volume_anomaly_alert
+        title: Trading Volume Anomaly
+        condition: A
+        data:
+          - refId: A
+            queryType: ''
+            relativeTimeRange:
+              from: 86400
+              to: 0
+            datasourceUid: TradeDataPostgreSQL-Analytics
+            model:
+              format: table
+              rawSql: |
+                WITH daily_avg AS (
+                  SELECT AVG(total_volume) as avg_volume
+                  FROM kpi_daily_trading_summary 
+                  WHERE trade_date >= CURRENT_DATE - INTERVAL '30 days'
+                  AND trade_date < CURRENT_DATE
+                ),
+                today_volume AS (
+                  SELECT COALESCE(SUM(total_volume), 0) as today_volume
+                  FROM kpi_daily_trading_summary 
+                  WHERE trade_date = CURRENT_DATE
+                )
+                SELECT 
+                  CASE 
+                    WHEN da.avg_volume > 0 
+                    THEN ABS((tv.today_volume - da.avg_volume) / da.avg_volume) * 100
+                    ELSE 0 
+                  END as "value",
+                  NOW() as "time"
+                FROM daily_avg da, today_volume tv
+              refId: A
+        noDataState: NoData
+        execErrState: Alerting
+        for: 10m
+        annotations:
+          description: 'Trading volume is {{ $value }}% different from 30-day average'
+          runbook_url: 'https://wiki.company.com/runbooks/volume-anomaly'
+          summary: 'Unusual trading volume detected'
+        labels:
+          severity: info
+          team: trading
+          service: trade-data-automation
+
+      - uid: outlier_spike_alert
+        title: High Number of Outliers
+        condition: A
+        data:
+          - refId: A
+            queryType: ''
+            relativeTimeRange:
+              from: 3600
+              to: 0
+            datasourceUid: TradeDataPostgreSQL-Analytics
+            model:
+              format: table
+              rawSql: |
+                SELECT 
+                  COUNT(*) as "value",
+                  NOW() as "time"
+                FROM stg_trades 
+                WHERE execution_ts >= NOW() - INTERVAL '1 hour'
+                AND (price_outlier_flag = true OR quantity_outlier_flag = true)
+              refId: A
+        noDataState: NoData
+        execErrState: Alerting
+        for: 5m
+        annotations:
+          description: '{{ $value }} trade outliers detected in the last hour'
+          runbook_url: 'https://wiki.company.com/runbooks/outliers'
+          summary: 'Spike in trade outliers requires investigation'
+        labels:
+          severity: warning
+          team: data-quality
+          service: trade-data-automation
+

@@ -1,0 +1,161 @@
+version: 2
+
+models:
+  - name: kpi_daily_trading_summary
+    description: "Daily aggregated trading and system metrics for KPI tracking"
+    columns:
+      - name: trade_date
+        description: "Date of trading activity"
+        tests:
+          - unique
+          - not_null
+      
+      - name: total_trades
+        description: "Total number of trades executed"
+        tests:
+          - not_null
+          - dbt_expectations.expect_column_values_to_be_between:
+              min_value: 0
+      
+      - name: total_volume
+        description: "Total trading volume in dollars"
+        tests:
+          - not_null
+          - dbt_expectations.expect_column_values_to_be_between:
+              min_value: 0
+      
+      - name: data_quality_score
+        description: "Data quality score as percentage (0-100)"
+        tests:
+          - not_null
+          - dbt_expectations.expect_column_values_to_be_between:
+              min_value: 0
+              max_value: 100
+      
+      - name: ingestion_quality_score
+        description: "Ingestion quality score as percentage (0-100)"
+        tests:
+          - not_null
+          - dbt_expectations.expect_column_values_to_be_between:
+              min_value: 0
+              max_value: 100
+      
+      - name: buy_sell_ratio
+        description: "Ratio of buy trades to sell trades"
+        tests:
+          - dbt_expectations.expect_column_values_to_be_between:
+              min_value: 0
+              max_value: 100
+              strictly: false
+
+  - name: kpi_trader_performance
+    description: "Comprehensive trader performance metrics and rankings"
+    columns:
+      - name: trader
+        description: "Trader identifier"
+        tests:
+          - unique
+          - not_null
+      
+      - name: total_trades
+        description: "Total number of trades by this trader"
+        tests:
+          - not_null
+          - dbt_expectations.expect_column_values_to_be_between:
+              min_value: 1
+      
+      - name: total_volume
+        description: "Total trading volume by this trader"
+        tests:
+          - not_null
+          - dbt_expectations.expect_column_values_to_be_between:
+              min_value: 0
+      
+      - name: volume_percentile
+        description: "Percentile ranking by volume (0-100)"
+        tests:
+          - not_null
+          - dbt_expectations.expect_column_values_to_be_between:
+              min_value: 0
+              max_value: 100
+      
+      - name: volume_performance_tier
+        description: "Performance tier based on volume"
+        tests:
+          - not_null
+          - accepted_values:
+              values: ['Top 10%', 'Top 25%', 'Above Average', 'Below Average']
+      
+      - name: recent_activity_level
+        description: "Activity level in the last 30 days"
+        tests:
+          - not_null
+          - accepted_values:
+              values: ['Inactive', 'Low Activity', 'Active', 'Very Active']
+      
+      - name: trade_size_trend
+        description: "Trend in trade size over recent period"
+        tests:
+          - not_null
+          - accepted_values:
+              values: ['Increasing Size', 'Stable Size', 'Decreasing Size']
+
+  - name: kpi_system_health
+    description: "Overall system health metrics and status indicators"
+    columns:
+      - name: metric_date
+        description: "Date of the health metrics"
+        tests:
+          - unique
+          - not_null
+      
+      - name: overall_health_score
+        description: "Overall system health score (0-100)"
+        tests:
+          - not_null
+          - dbt_expectations.expect_column_values_to_be_between:
+              min_value: 0
+              max_value: 100
+      
+      - name: overall_system_status
+        description: "Overall system status assessment"
+        tests:
+          - not_null
+          - accepted_values:
+              values: ['Excellent', 'Good', 'Fair', 'Poor']
+      
+      - name: data_freshness_status
+        description: "Data freshness status"
+        tests:
+          - not_null
+          - accepted_values:
+              values: ['Excellent', 'Good', 'Fair', 'Poor']
+      
+      - name: volume_health_status
+        description: "Trading volume health status"
+        tests:
+          - not_null
+          - accepted_values:
+              values: ['Healthy', 'Moderate', 'Low']
+      
+      - name: ingestion_health_status
+        description: "Data ingestion health status"
+        tests:
+          - not_null
+          - accepted_values:
+              values: ['Excellent', 'Good', 'Fair', 'Poor']
+      
+      - name: error_health_status
+        description: "System error health status"
+        tests:
+          - not_null
+          - accepted_values:
+              values: ['Excellent', 'Good', 'Fair', 'Poor']
+      
+      - name: data_quality_status
+        description: "Data quality health status"
+        tests:
+          - not_null
+          - accepted_values:
+              values: ['Excellent', 'Good', 'Fair', 'Poor']
+
